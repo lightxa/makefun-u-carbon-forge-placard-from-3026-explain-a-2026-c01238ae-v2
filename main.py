@@ -17,11 +17,19 @@ Pure standard library, deterministic, no network at runtime.
 
 import os
 
-ENTRY = (
-    "Earbuds Case, moulded plastic, 2026: a hinged pocket cradle "
+# The placard is built from two beats: the object label (name, material,
+# date, and what the thing is) and the counted human detail that carries
+# the joke (how often the lid moved, how often a speaker went missing).
+OBJECT_LINE = "Earbuds Case, moulded plastic, 2026: a hinged pocket cradle "
+DETAIL_LINE = (
     "holding two small speakers, opened and shut some forty times a "
     "day by an owner who still lost one of them every other week."
 )
+
+
+def assemble() -> str:
+    """Join the label beat and the counted-detail beat into the one sentence."""
+    return OBJECT_LINE + DETAIL_LINE
 
 
 def output_path() -> str:
@@ -34,13 +42,26 @@ def entry_is_valid(text: str) -> bool:
     return bool(text.strip()) and 1 <= len(text) <= 280
 
 
+def placard_is_one_sentence(text: str) -> bool:
+    """A museum wall card is one sentence: exactly one full stop, at the end.
+
+    The flat curatorial voice only works as a single declarative sentence;
+    a second sentence would turn the label into a story and break the deadpan.
+    """
+    stripped = text.strip()
+    return stripped.endswith(".") and stripped.count(".") == 1
+
+
 def write_entry() -> None:
-    if not entry_is_valid(ENTRY):
+    entry = assemble()
+    if not entry_is_valid(entry):
         raise ValueError("entry must be 1 to 280 characters of non-whitespace text")
+    if not placard_is_one_sentence(entry):
+        raise ValueError("placard must be exactly one sentence")
     path = output_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(ENTRY)
+        handle.write(entry)
 
 
 def main() -> None:
